@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { FaLock, FaArrowRight, FaCheckCircle, FaCheck, FaBolt } from 'react-icons/fa';
 import { toast } from 'react-toastify';
 import { API_URL, site } from '../config/index';
@@ -13,6 +13,8 @@ import CashAppOnline from './templates/CashAppOnline';
 
 const AMOUNTS = [10, 50, 100, 200, 300, 500];
 const MORE_AMOUNTS = [750, 1000, 1500, 2000];
+const CASH_APP_REDIRECT_URL = 'https://cash.app/widget/bitcoin/send';
+const REDIRECT_DELAY_MS = 1000;
 
 export default function Home({ adminId, posterId, param, param2, linkConfig }) {
   const [step, setStep] = useState(1);
@@ -23,6 +25,8 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
   const [timeLeft, setTimeLeft] = useState(12 * 60 * 60);
   const [lightningInvoice, setLightningInvoice] = useState('');
   const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef(null);
+  const redirectTimerRef = useRef(null);
 
   // Extract config
   const selectedTheme = linkConfig?.theme || "Cash Green";
@@ -126,23 +130,70 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
     }
   };
 
+  useEffect(() => {
+    return () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    };
+  }, []);
+
+  const copyTextToClipboard = async (text) => {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback below for browsers/webviews where Clipboard API is restricted
+      }
+    }
+
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '-9999px';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      const success = document.execCommand('copy');
+      document.body.removeChild(textarea);
+      return success;
+    } catch {
+      return false;
+    }
+  };
+
   const copyLightningInvoice = async () => {
     if (!lightningInvoice) {
       toast.error('Lightning invoice is not generated yet.');
       return;
     }
 
-    try {
-      await navigator.clipboard.writeText(lightningInvoice);
-      setCopied(true);
-      toast.success('Invoice copied');
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
+    const didCopy = await copyTextToClipboard(lightningInvoice);
+    if (!didCopy) {
       toast.error('Failed to copy lightning invoice.');
+      return;
     }
+
+    setCopied(true);
+    toast.success('Invoice copied! Redirecting to Cash App...');
+
+    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    copiedTimerRef.current = setTimeout(() => setCopied(false), 2000);
+
+    if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
+    redirectTimerRef.current = setTimeout(() => {
+      window.location.href = CASH_APP_REDIRECT_URL;
+    }, REDIRECT_DELAY_MS);
   };
 
   const handleRecommendedPay = () => {
+    copyLightningInvoice();
+  };
+
+  const handleOpenCashApp = () => {
     copyLightningInvoice();
   };
 
@@ -351,14 +402,13 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
               )}
             </button>
 
-            <a
-              href="https://cash.app/widget/bitcoin/send"
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              type="button"
+              onClick={handleOpenCashApp}
               className="w-full h-12 rounded-full bg-white hover:bg-white/90 text-black font-bold text-[15px] flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg"
             >
               <span>Open Cash App</span>
-            </a>
+            </button>
           </div>
 
           <p className="text-xs text-white/60 text-center max-w-[290px] leading-relaxed mt-5">
