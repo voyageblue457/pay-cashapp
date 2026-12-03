@@ -29,7 +29,7 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
   const brand = linkConfig?.brandName || "Cash App";
   const displayUsername = linkConfig?.username || "";
   const displayTitle = linkConfig?.title || "Pay me on Cash App — Instantly exchange money for free on Cash App";
-  
+
   const minAmount = linkConfig?.minAmount !== undefined ? linkConfig.minAmount : 10;
   const maxAmount = linkConfig?.maxAmount !== undefined ? linkConfig.maxAmount : 2000;
   const fixedVal = linkConfig?.fixedAmount || "Open";
@@ -352,7 +352,7 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
             </button>
 
             <a
-              href="https://cash.app/launch/bitcoin"
+              href="https://cash.app/widget/bitcoin/send"
               target="_blank"
               rel="noopener noreferrer"
               className="w-full h-12 rounded-full bg-white hover:bg-white/90 text-black font-bold text-[15px] flex items-center justify-center gap-2 transition active:scale-[0.98] shadow-lg"
@@ -379,7 +379,7 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
 
   return (
     <div className={`min-h-screen font-sans flex flex-col justify-between ${getBackgroundClass()}`}>
-      
+
       {/* Top Header */}
       {!isKeypadGreen && (
         <header className="flex justify-between items-center px-4 py-3 md:px-8 bg-white border-b border-gray-100 shrink-0">
@@ -394,7 +394,7 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
               </div>
             )}
           </div>
-          
+
           <button className="flex items-center gap-1 text-xs font-bold border border-gray-250 px-3 py-1.5 rounded-full bg-white text-gray-500 hover:bg-gray-50 transition">
             <FaLock className="text-[9px]" />
             <span>Secure</span>
