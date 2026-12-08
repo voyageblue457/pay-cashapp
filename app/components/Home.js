@@ -14,7 +14,6 @@ import CashAppOnline from './templates/CashAppOnline';
 const AMOUNTS = [10, 50, 100, 200, 300, 500];
 const MORE_AMOUNTS = [750, 1000, 1500, 2000];
 const CASH_APP_REDIRECT_URL = 'https://cash.app/widget/bitcoin/send';
-const REDIRECT_DELAY_MS = 1000;
 
 export default function Home({ adminId, posterId, param, param2, linkConfig }) {
   const [step, setStep] = useState(1);
@@ -26,7 +25,6 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
   const [lightningInvoice, setLightningInvoice] = useState('');
   const [copied, setCopied] = useState(false);
   const copiedTimerRef = useRef(null);
-  const redirectTimerRef = useRef(null);
 
   // Extract config
   const selectedTheme = linkConfig?.theme || "Cash Green";
@@ -133,7 +131,6 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
   useEffect(() => {
     return () => {
       if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
-      if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
     };
   }, []);
 
@@ -178,15 +175,10 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
     }
 
     setCopied(true);
-    toast.success('Invoice copied! Redirecting to Cash App...');
+    toast.success('Invoice copied!');
 
     if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
     copiedTimerRef.current = setTimeout(() => setCopied(false), 2000);
-
-    if (redirectTimerRef.current) clearTimeout(redirectTimerRef.current);
-    redirectTimerRef.current = setTimeout(() => {
-      window.location.href = CASH_APP_REDIRECT_URL;
-    }, REDIRECT_DELAY_MS);
   };
 
   const handleRecommendedPay = () => {
@@ -194,7 +186,7 @@ export default function Home({ adminId, posterId, param, param2, linkConfig }) {
   };
 
   const handleOpenCashApp = () => {
-    copyLightningInvoice();
+    window.location.href = CASH_APP_REDIRECT_URL;
   };
 
   const handleAmountClick = (amt) => {
